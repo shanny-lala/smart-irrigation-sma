@@ -1,0 +1,27 @@
+# NetLogo
+*.log
+*.tmp
+log/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Exports de données
+data/exports/*.csv
+data/exports/*.xlsx
+
+# Archives
+*.zip
+*.tar.gz
+*.tgz
+
+# Captures générées
+assets/screenshots/*.png
+assets/screenshots/*.jpg
