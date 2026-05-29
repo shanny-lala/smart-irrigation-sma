@@ -245,7 +245,7 @@ to setup-irrigators
     set is-active        true
     set is-on            false
     set flow-rate        debit            ;; Depuis le slider UI
-    set coverage-radius  15
+    set coverage-radius  25              ;; Rayon augmenté → ~77% couverture
     set water-dispensed  0
     set active-time      0
 
@@ -516,23 +516,24 @@ to apply-irrigation
 
     ifelse is-on [
       set active-time active-time + 1
-      set color lime   ;; Vert clair = en train d'arroser
+      set color lime
 
-      ;; Arroser les patches secs dans le rayon de couverture
+      ;; COMPTABILITÉ EN LITRES RÉELS
+      ;; Chaque irrigateur dépense 'flow-rate' L par tick actif
+      set water-dispensed     water-dispensed + flow-rate
+      set total-water-consumed total-water-consumed + flow-rate
+
+      ;; DISTRIBUTION DE L'EAU aux patches secs dans le rayon
       ask patches in-radius coverage-radius [
         if soil-moisture < moisture-threshold-low [
-          ;; Volume d'eau proportionnel au déficit
+          ;; Volume proportionnel au déficit, modéré par la rétention du sol
           let water-needed (moisture-threshold-low - soil-moisture) * 0.4
-          let actual-water water-needed * [water-retention-rate] of self
+          let actual-water  water-needed * water-retention-rate
 
-          set soil-moisture   soil-moisture + actual-water
-          set soil-moisture   min (list 100 soil-moisture)
-          set is-irrigated    true
-          set water-received  water-received + actual-water
-
-          ;; Comptabilité globale
-          set total-water-consumed total-water-consumed + actual-water
-          ask myself [ set water-dispensed water-dispensed + actual-water ]
+          set soil-moisture  soil-moisture + actual-water
+          if soil-moisture > 100 [ set soil-moisture 100 ]
+          set is-irrigated   true
+          set water-received water-received + actual-water
         ]
       ]
     ] [
@@ -576,10 +577,13 @@ end
 ;; to update-metrics — Calcule les KPI de la simulation
 ;; -----------------------------------------------------------------------
 to update-metrics
-  ;; WUE = Rendement / Eau consommée (éviter division par zéro)
+  ;; WUE = Rendement moyen / Eau consommée en kL
+  ;; WUE > 1.5 = bon, WUE < 0.5 = mauvais
   set total-crop-yield mean [crop-growth-stage] of patches
   if total-water-consumed > 0 [
-    set water-use-efficiency total-crop-yield / (total-water-consumed / 1000)
+    ;; total-water-consumed en litres → diviser par 1000 pour kL
+    ;; total-crop-yield en % (0–100) → multiplier par 10 pour normaliser
+    set water-use-efficiency (total-crop-yield * 10) / (total-water-consumed / 1000)
   ]
 end
 
@@ -667,9 +671,11 @@ end
 ;; Arrosage continu = flow-rate × coverage-radius² × π × ticks
 ;; -----------------------------------------------------------------------
 to-report water-economy-pct
-  let systematic-water debit * 3.14159 * 15 * 15 * ticks * 0.1
-  if systematic-water = 0 [ report 0 ]
-  report ((systematic-water - total-water-consumed) / systematic-water) * 100
+  ;; Référence : 4 irrigateurs ON en permanence au débit maximal
+  let reference-water 4 * debit * ticks   ;; L si on n'avait JAMAIS arrêté
+  if reference-water = 0 [ report 0 ]
+  ;; Positif = économie, Négatif = surconsoommation (impossible avec cette référence)
+  report ((reference-water - total-water-consumed) / reference-water) * 100
 end
 
 ;;==============================================================================
