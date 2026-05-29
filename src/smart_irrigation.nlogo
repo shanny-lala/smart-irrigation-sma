@@ -505,7 +505,7 @@ to apply-irrigation
 
           ;; Comptabilité globale
           set total-water-consumed total-water-consumed + actual-water
-          set [water-dispensed] of myself [water-dispensed] of myself + actual-water
+          ask myself [ set water-dispensed water-dispensed + actual-water ]
         ]
       ]
     ] [
