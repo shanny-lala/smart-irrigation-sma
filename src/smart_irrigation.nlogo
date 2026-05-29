@@ -38,10 +38,8 @@ globals [
   water-use-efficiency       ;; WUE = rendement / eau consommée
   avg-soil-moisture          ;; Humidité moyenne globale en %
   stress-time                ;; Heures passées sous le seuil bas
-
-  ;; --- DEBUG ---
-  debug-mode                 ;; booléen : affiche les données brutes
 ]
+;; Note: debug-mode est géré automatiquement par le widget SWITCH de l'interface
 
 ;;==============================================================================
 ;; SECTION 3 : VARIABLES DES PATCHES (Cellules de terrain)
@@ -135,7 +133,7 @@ to setup
   set water-use-efficiency 0
   set avg-soil-moisture    50
   set stress-time          0
-  set debug-mode           false
+  ;; debug-mode est contrôlé par le widget SWITCH (pas besoin d'initialiser)
 
   ;; Construire le monde
   setup-environment
