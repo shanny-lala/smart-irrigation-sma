@@ -655,15 +655,15 @@ GRAPHICS-WINDOW
 1
 1
 0
-1
-1
+0
+0
 1
 -50
 50
 -50
 50
-0
-0
+1
+1
 1
 ticks
 30.0
@@ -722,14 +722,14 @@ NIL
 SLIDER
 14
 55
-206
+216
 88
 moisture-threshold-low
 moisture-threshold-low
-10
-50
+10.0
+50.0
 30.0
-1
+1.0
 1
 %
 HORIZONTAL
@@ -737,14 +737,14 @@ HORIZONTAL
 SLIDER
 14
 95
-206
+216
 128
 moisture-threshold-high
 moisture-threshold-high
-50
-90
+50.0
+90.0
 70.0
-1
+1.0
 1
 %
 HORIZONTAL
@@ -752,14 +752,14 @@ HORIZONTAL
 SLIDER
 14
 135
-206
+216
 168
 debit
 debit
-1
-10
+1.0
+10.0
 5.0
-1
+1.0
 1
 L/h
 HORIZONTAL
@@ -767,14 +767,14 @@ HORIZONTAL
 SLIDER
 14
 175
-206
+216
 208
 nb-capteurs
 nb-capteurs
-10
-100
+10.0
+100.0
 30.0
-5
+5.0
 1
 NIL
 HORIZONTAL
@@ -782,7 +782,7 @@ HORIZONTAL
 SWITCH
 14
 215
-206
+216
 248
 debug-mode
 debug-mode
@@ -793,16 +793,16 @@ debug-mode
 OUTPUT
 14
 260
-206
+216
 410
 10
 
 TEXTBOX
 14
 415
-206
-580
-LÉGENDE:\n● Vert = Capteur actif\n● Orange = Batt. faible\n● Rouge = Batt. critique\n● Gris  = Capteur mort\n▲ Cyan = Irrigateur veille\n▲ Vert = Irrigateur actif\n█ Brun = Sol argileux\n█ Jaune = Sol sableux\n█ Vert = Sol limoneux\n█ Bleu = Irrigation
+216
+575
+LEGENDE:\n* Vert = Capteur actif\n* Orange = Batt. faible\n* Rouge = Batt. critique\n* Gris = Capteur mort\n> Cyan = Irrigateur veille\n> Vert = Irrigateur actif
 10
 0.0
 1
@@ -955,19 +955,19 @@ PENS
 "Morts" 1.0 0 -7500403 true "" "plot count-sensors-by-status \"dead\""
 
 @#$#@#$#@
-## Simulation SMA — Irrigation Intelligente
+## Simulation SMA -- Irrigation Intelligente
 
-Système Multi-Agents simulant un réseau de capteurs IoT et un moteur de décision pour l'irrigation agricole de précision.
+Systeme Multi-Agents simulant un reseau de capteurs IoT et un moteur de decision pour l'irrigation agricole de precision.
 
 ### Utilisation
-1. Cliquer **setup** pour initialiser le monde
+1. Cliquer setup pour initialiser le monde
 2. Ajuster les sliders (seuil-bas, seuil-haut, debit, nb-capteurs)
-3. Cliquer **go** pour lancer la simulation
+3. Cliquer go pour lancer la simulation
 
 ### KPI
-- **WUE** > 1.5 : bon rendement hydrique
-- **Economie eau** > 30% : objectif principal
-- **Stress hydrique** < 10% du temps : cultures saines
+- WUE > 1.5 : bon rendement hydrique
+- Economie eau > 30% : objectif principal
+- Stress hydrique < 10% du temps : cultures saines
 @#$#@#$#@
 default
 true
@@ -987,6 +987,25 @@ Polygon -7500403 true true 150 30 15 255 285 255
 @#$#@#$#@
 NetLogo 6.4.0
 @#$#@#$#@
+
+@#$#@#$#@
+
+@#$#@#$#@
+
+@#$#@#$#@
+
+@#$#@#$#@
+default
+0.0
+-0.2 0 0.0 1.0
+0.0 1 1.0 0.0
+0.2 0 0.0 1.0
+link direction
+true
+0
+Line -7500403 true 150 150 90 180
+Line -7500403 true 150 150 210 180
+
 @#$#@#$#@
 0
 @#$#@#$#@
