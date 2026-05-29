@@ -291,11 +291,24 @@ to advance-time
     set sim-hour 0
     set sim-day  sim-day + 1
 
-    ;; Changement de saison
-    if sim-day < 90  [ set season "spring" ]
-    if sim-day >= 90 and sim-day < 180  [ set season "summer" ]
-    if sim-day >= 180 and sim-day < 270 [ set season "autumn" ]
-    if sim-day >= 270 [ set season "winter" ]
+    ;; Cycle annuel : réinitialiser après 365 jours
+    if sim-day >= 365 [ set sim-day 0 ]
+
+    ;; Changement de saison selon le jour de l'année
+    let day-of-year sim-day mod 365
+    ifelse day-of-year < 91 [
+      set season "spring"
+    ] [
+      ifelse day-of-year < 182 [
+        set season "summer"
+      ] [
+        ifelse day-of-year < 274 [
+          set season "autumn"
+        ] [
+          set season "winter"
+        ]
+      ]
+    ]
   ]
 end
 
@@ -341,22 +354,24 @@ end
 to apply-natural-effects
   ask patches [
     ;; ÉVAPORATION : dépend du sol, de la température et de l'ensoleillement
-    let evap-rate 0.15 * evaporation-multiplier * current-sunlight
+    ;; Base plus élevée pour un bilan hydrique réaliste
+    let evap-rate 0.25 * evaporation-multiplier * (0.2 + current-sunlight)
     if current-temperature > 30 [ set evap-rate evap-rate * 1.5 ]
-    if current-temperature < 5  [ set evap-rate evap-rate * 0.3 ]
+    if current-temperature < 5  [ set evap-rate evap-rate * 0.5 ]
 
     ;; Appliquer l'évaporation
     set soil-moisture soil-moisture - evap-rate
     set total-evaporated total-evaporated + evap-rate
 
-    ;; PRÉCIPITATIONS
+    ;; PRÉCIPITATIONS (coefficient réduit : 0.08 au lieu de 0.5)
     if current-rainfall > 0 [
-      let rain-absorption water-retention-rate * current-rainfall * 0.5
+      let rain-absorption water-retention-rate * current-rainfall * 0.08
       set soil-moisture soil-moisture + rain-absorption
     ]
 
     ;; Contrainte bornage [0, 100]
-    set soil-moisture max (list 0 (min (list 100 soil-moisture)))
+    if soil-moisture > 100 [ set soil-moisture 100 ]
+    if soil-moisture < 0   [ set soil-moisture 0   ]
 
     ;; Réinitialisation indicateur d'irrigation pour ce cycle
     set is-irrigated  false
@@ -409,31 +424,43 @@ end
 to update-battery
   ask sensors [
     if status != "dead" [
-      ;; Consommation d'énergie par cycle
-      set battery-level battery-level - battery-consumption-rate
-      set battery-level max (list 0 battery-level)
+      ;; Consommation d'énergie par cycle (0.003%/tick → ~2 ans sans recharge)
+      set battery-level battery-level - 0.003
+
+      ;; Recharge solaire pendant la journée (6h-20h)
+      if sim-hour >= 6 and sim-hour <= 20 [
+        let solar-charge 0.002
+        if season = "summer" [ set solar-charge 0.003 ]
+        if season = "winter" [ set solar-charge 0.001 ]
+        set battery-level battery-level + solar-charge
+      ]
+
+      ;; Borner la batterie [0, 100]
+      if battery-level > 100 [ set battery-level 100 ]
+      if battery-level < 0   [ set battery-level 0   ]
 
       ;; Mise à jour du statut selon le niveau de batterie
-      if battery-level > 20 [
+      ifelse battery-level > 40 [
         set status "active"
         set transmission-probability 0.95
         set color green
-      ]
-      if battery-level <= 20 and battery-level > 10 [
-        set status "low-battery"
-        set transmission-probability 0.70
-        set color orange
-      ]
-      if battery-level <= 10 and battery-level > 0 [
-        set status "critical"
-        set transmission-probability 0.40
-        set color red
-      ]
-      if battery-level <= 0 [
-        set status "dead"
-        set transmission-probability 0.00
-        set color gray
-        if debug-mode [ set label "DEAD" ]
+      ] [
+        ifelse battery-level > 20 [
+          set status "low-battery"
+          set transmission-probability 0.70
+          set color orange
+        ] [
+          ifelse battery-level > 0 [
+            set status "critical"
+            set transmission-probability 0.40
+            set color red
+          ] [
+            set status "dead"
+            set transmission-probability 0.00
+            set color gray
+            if debug-mode [ set label "DEAD" ]
+          ]
+        ]
       ]
     ]
   ]
@@ -561,31 +588,41 @@ end
 ;; -----------------------------------------------------------------------
 to update-visualization
   ask patches [
-    ;; Colorier selon humidité et type de sol
-    ;; Bleu foncé = humide, rouge = sec, avec variation selon le sol
-    let h soil-moisture / 100
-    ifelse soil-type = "clay" [
-      ;; Argileux : teinte beige-brun
-      set pcolor (scale-color brown h 0 1)
+    ;; Couleur par bandes selon humidité (visible, sans scale-color)
+    ;; Rouge = sec, Jaune = moyen, Vert = optimal, Bleu = saturé
+    ifelse soil-moisture < 20 [
+      set pcolor 13                ;; Rouge vif = très sec
     ] [
-      ifelse soil-type = "sandy" [
-        ;; Sableux : teinte jaune-orange
-        set pcolor (scale-color yellow h 0 1)
+      ifelse soil-moisture < 35 [
+        set pcolor 25              ;; Orange = sec
       ] [
-        ;; Limoneux : teinte verte
-        set pcolor (scale-color green h 0 1)
+        ifelse soil-moisture < 55 [
+          set pcolor 44            ;; Jaune = modéré
+        ] [
+          ifelse soil-moisture < 75 [
+            ;; Nuancer le vert selon le type de sol
+            ifelse soil-type = "clay"  [ set pcolor 63 ]
+            [ ifelse soil-type = "sandy" [ set pcolor 57 ]
+              [ set pcolor 56 ] ]       ;; Vert = optimal
+          ] [
+            set pcolor 96          ;; Bleu ciel = sol saturé
+          ]
+        ]
       ]
     ]
 
-    ;; Si en cours d'irrigation : superposition bleue
-    if is-irrigated [
-      set pcolor blue - 2
-    ]
+    ;; Surimpression bleue si irrigation active ce tick
+    if is-irrigated [ set pcolor 105 ]
   ]
 
   ;; Mettre à jour la taille des capteurs selon leur état
   ask sensors [
-    if status = "dead" [ set size 0.8 ]
+    ifelse status = "dead" [
+      set size 0.6
+      set color gray
+    ] [
+      set size 1.5
+    ]
   ]
 end
 
