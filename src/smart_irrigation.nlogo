@@ -782,7 +782,7 @@ HORIZONTAL
 SWITCH
 14
 215
-130
+206
 248
 debug-mode
 debug-mode
@@ -790,12 +790,29 @@ debug-mode
 1
 -1000
 
+OUTPUT
+14
+260
+206
+410
+10
+
+TEXTBOX
+14
+415
+206
+580
+LÉGENDE:\n● Vert = Capteur actif\n● Orange = Batt. faible\n● Rouge = Batt. critique\n● Gris  = Capteur mort\n▲ Cyan = Irrigateur veille\n▲ Vert = Irrigateur actif\n█ Brun = Sol argileux\n█ Jaune = Sol sableux\n█ Vert = Sol limoneux\n█ Bleu = Irrigation
+10
+0.0
+1
+
 MONITOR
 760
 10
-877
+905
 55
-Jour Simulé
+Jour Simule
 sim-day
 0
 1
@@ -804,7 +821,7 @@ sim-day
 MONITOR
 760
 60
-877
+905
 105
 Eau Totale (L)
 round total-water-consumed
@@ -815,7 +832,7 @@ round total-water-consumed
 MONITOR
 760
 110
-877
+905
 155
 WUE
 precision water-use-efficiency 2
@@ -826,9 +843,9 @@ precision water-use-efficiency 2
 MONITOR
 760
 160
-877
+905
 205
-Humidité Moy. (%)
+Humidite Moy. (%)
 precision avg-soil-moisture 1
 1
 1
@@ -837,7 +854,7 @@ precision avg-soil-moisture 1
 MONITOR
 760
 210
-877
+905
 255
 Capteurs Actifs
 sensors-alive
@@ -848,7 +865,7 @@ sensors-alive
 MONITOR
 760
 260
-877
+905
 305
 Saison
 season
@@ -859,9 +876,9 @@ season
 MONITOR
 760
 310
-877
+905
 355
-Économie eau (%)
+Economie eau (%)
 precision water-economy-pct 1
 1
 1
@@ -870,7 +887,7 @@ precision water-economy-pct 1
 MONITOR
 760
 360
-877
+905
 405
 Stress hydrique (h)
 stress-time
@@ -879,13 +896,13 @@ stress-time
 11
 
 PLOT
-885
+915
 10
-1155
+1185
 180
-Humidité Moyenne du Sol
+Humidite Moyenne du Sol
 Temps (ticks)
-Humidité (%)
+Humidite (%)
 0.0
 100.0
 0.0
@@ -894,16 +911,16 @@ true
 true
 "" ""
 PENS
-"Humidité" 1.0 0 -13345367 true "" "plot avg-soil-moisture"
+"Humidite" 1.0 0 -13345367 true "" "plot avg-soil-moisture"
 "Seuil bas" 1.0 0 -2674135 true "" "plot moisture-threshold-low"
 "Seuil haut" 1.0 0 -10899396 true "" "plot moisture-threshold-high"
 
 PLOT
-885
+915
 185
-1155
+1185
 355
-Consommation d'Eau
+Consommation Eau
 Temps (ticks)
 Eau (L)
 0.0
@@ -914,14 +931,14 @@ true
 false
 "" ""
 PENS
-"Eau consommée" 1.0 0 -13345367 true "" "plot total-water-consumed"
+"Eau" 1.0 0 -13345367 true "" "plot total-water-consumed"
 
 PLOT
-885
+915
 360
-1155
+1185
 530
-État des Capteurs
+Etat des Capteurs
 Temps (ticks)
 Nombre
 0.0
@@ -937,27 +954,20 @@ PENS
 "Critical" 1.0 0 -2674135 true "" "plot count-sensors-by-status \"critical\""
 "Morts" 1.0 0 -7500403 true "" "plot count-sensors-by-status \"dead\""
 
-OUTPUT
-14
-270
-206
-420
-10
-
 @#$#@#$#@
-TEXTBOX
-14
-430
-204
-500
-LÉGENDE:\n█ Vert foncé = Sol limoneux humide\n█ Jaune     = Sol sableux\n█ Brun      = Sol argileux\n█ Bleu      = En cours d'irrigation\n● Vert = Capteur actif\n● Orange = Batterie faible\n● Rouge = Batterie critique\n● Gris  = Capteur mort\n▲ Cyan = Irrigateur en veille\n▲ Vert clair = Irrigateur actif
-10
-0.0
-1
+## Simulation SMA — Irrigation Intelligente
 
-@#$#@#$#@
-MONITORS
+Système Multi-Agents simulant un réseau de capteurs IoT et un moteur de décision pour l'irrigation agricole de précision.
 
+### Utilisation
+1. Cliquer **setup** pour initialiser le monde
+2. Ajuster les sliders (seuil-bas, seuil-haut, debit, nb-capteurs)
+3. Cliquer **go** pour lancer la simulation
+
+### KPI
+- **WUE** > 1.5 : bon rendement hydrique
+- **Economie eau** > 30% : objectif principal
+- **Stress hydrique** < 10% du temps : cultures saines
 @#$#@#$#@
 default
 true
@@ -976,4 +986,7 @@ Polygon -7500403 true true 150 30 15 255 285 255
 
 @#$#@#$#@
 NetLogo 6.4.0
+@#$#@#$#@
+@#$#@#$#@
+0
 @#$#@#$#@
