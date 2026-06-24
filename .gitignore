@@ -22,6 +22,5 @@ data/exports/*.xlsx
 *.tar.gz
 *.tgz
 
-# Captures générées
-assets/screenshots/*.png
-assets/screenshots/*.jpg
+# Captures generees (fichier de reference conserve)
+# assets/screenshots/*.png
